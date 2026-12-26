@@ -262,7 +262,16 @@ const SettingsScreen = () => {
   return (
     <>
       <AppBar showBack title="Settings" rightIcons={[]} />
-      <div className="app-content" style={{ paddingBottom: 60 }}>
+      <div
+        className="app-content"
+        style={{
+          width: "100%",
+          maxWidth: 720,
+          margin: "0 auto",
+          padding: "0 16px 60px",
+          boxSizing: "border-box",
+        }}
+      >
         <ContentStatus state={contentState} />
         <ListHeader title="General Settings" />
 

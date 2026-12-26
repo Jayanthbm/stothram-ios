@@ -7,6 +7,7 @@ import {
   subscribeAudioState,
   setPlaybackRate,
 } from "../services/audioService";
+import useOnline from "../utils/useOnline.js";
 import "./ReaderAudioButton.css";
 
 const formatTime = (seconds) => {
@@ -28,7 +29,7 @@ const ReaderAudioButton = memo(
     displayTitle = "",
     onPress,
   }) => {
-    const [isConnected, setIsConnected] = useState(navigator.onLine);
+    const isConnected = useOnline();
     const [audioState, setAudioState] = useState({
       isPlaying: false,
       currentTime: 0,
@@ -39,23 +40,10 @@ const ReaderAudioButton = memo(
       playbackRate: 1,
     });
 
-    useEffect(() => {
-      const handleOnline = () => setIsConnected(true);
-      const handleOffline = () => setIsConnected(false);
-
-      window.addEventListener("online", handleOnline);
-      window.addEventListener("offline", handleOffline);
-
-      const unsubscribeAudio = subscribeAudioState((state) => {
-        setAudioState(state);
-      });
-
-      return () => {
-        window.removeEventListener("online", handleOnline);
-        window.removeEventListener("offline", handleOffline);
-        unsubscribeAudio();
-      };
-    }, []);
+    useEffect(
+      () => subscribeAudioState(audioUrl, start, end, setAudioState),
+      [audioUrl, start, end],
+    );
 
     if (!isConnected) {
       return null;
@@ -73,7 +61,8 @@ const ReaderAudioButton = memo(
     const isThisTrackLoaded =
       audioState.currentUrl === audioUrl &&
       (isTopPlayer
-        ? true
+        ? audioState.activeStartTimestamp === 0 &&
+          audioState.activeEndTimestamp === 0
         : audioState.activeStartTimestamp === start &&
           audioState.activeEndTimestamp === end);
 

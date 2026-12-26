@@ -11,6 +11,7 @@ import { CACHED_DATA_KEYS, DATA_URLS, SCREEN_NAMES } from "../constants.jsx";
 import { ThemeContext } from "../context/themeContext.jsx";
 import { storeItem, storeJSON } from "../utils/dataUtils.jsx";
 import useContent from "../utils/useContent.js";
+import useGridLayout, { GRID_GAP } from "../utils/useGridLayout.js";
 import Card from "../components/Card.jsx";
 import AppBar from "../components/AppBar.jsx";
 import ContentStatus from "../components/ContentStatus.jsx";
@@ -30,6 +31,7 @@ const HomeScreen = () => {
     toggleDarkMode,
   } = useContext(ThemeContext);
   const windowSize = useRef([window.innerWidth, window.innerHeight]);
+  const { columns, cardWidth, wide, gridWidth } = useGridLayout(3);
 
   useEffect(() => {
     if (content.data) {
@@ -64,13 +66,7 @@ const HomeScreen = () => {
     return icons;
   }, [showDarkSwitch, darkmode, toggleDarkMode, navigate]);
 
-  const CARD_MARGIN = 10;
-  const CARD_HEIGHT = 130;
-
-  const containerWidth = window.innerWidth - 30;
-  const CARD_WIDTH = (containerWidth - CARD_MARGIN * 3) / 2;
-
-  const ICON_SIZE = Math.min(CARD_WIDTH * 0.5, 60);
+  const ICON_SIZE = Math.min(cardWidth * 0.5, 60);
 
   const icons = {
     "book-open-page-variant-outline": <MdMenuBook size={ICON_SIZE} />,
@@ -81,14 +77,16 @@ const HomeScreen = () => {
     "book-multiple-outline": <PiBooks size={ICON_SIZE} />,
   };
   const TypeItem = ({ item, index, total, onClick }) => {
-    const isLastOdd = total % 2 !== 0 && index === total - 1;
+    const isLastOdd =
+      columns === 2 && total % 2 !== 0 && index === total - 1;
 
     return (
       <Card
         onClick={onClick}
         style={{
-          width: isLastOdd ? containerWidth - CARD_MARGIN * 2 : CARD_WIDTH,
-          height: CARD_HEIGHT,
+          width: isLastOdd ? gridWidth - GRID_GAP * 2 : cardWidth,
+          height: wide ? 164 : 130,
+          gridColumn: isLastOdd ? "1 / -1" : undefined,
         }}
       >
         <div
@@ -101,7 +99,12 @@ const HomeScreen = () => {
           }}
         >
           {icons[item.icon_new] || icons["book-open-page-variant-outline"]}
-          <div className="card-title">{item.title}</div>
+          <div
+            className="card-title"
+            style={wide ? { fontSize: 18 } : undefined}
+          >
+            {item.title}
+          </div>
         </div>
       </Card>
     );
@@ -119,8 +122,23 @@ const HomeScreen = () => {
           height: windowSize.current[1] - 150,
         }}
       >
-        <div className="list-wrapper">
-          <div className="card-container">
+        <div
+          className="list-wrapper"
+          style={{
+            width: gridWidth,
+            margin: "0 auto",
+            padding: `0 ${GRID_GAP}px`,
+            boxSizing: "border-box",
+          }}
+        >
+          <div
+            className="card-container"
+            style={{
+              display: "grid",
+              gridTemplateColumns: `repeat(${columns}, ${cardWidth}px)`,
+              gap: GRID_GAP,
+            }}
+          >
             {types.map((type, index) => (
               <TypeItem
                 key={type.id}

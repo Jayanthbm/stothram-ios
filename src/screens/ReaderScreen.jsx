@@ -26,6 +26,7 @@ import BottomSheetModal from "../components/BottomSheetModal.jsx";
 import IconList from "../components/IconList.jsx";
 import NoDataCard from "../components/NoDataCard.jsx";
 import ContentStatus from "../components/ContentStatus.jsx";
+import ScrollToTopButton from "../components/ScrollToTopButton.jsx";
 import ReaderParagraph from "../components/ReaderParagraph.jsx";
 import ReaderSubheading from "../components/ReaderSubheading.jsx";
 import ReaderAudioButton from "../components/ReaderAudioButton.jsx";
@@ -43,6 +44,7 @@ import {
 import { buildSearchIndex, searchIndex } from "../utils/readerSearch.js";
 import { stopAudioTrack } from "../services/audioService.js";
 import useContent from "../utils/useContent.js";
+import useScrollToTop from "../utils/useScrollToTop.js";
 
 const LANGUAGE_MAPPER = { kn: "Kannada", en: "English" };
 const SEARCH_DEBOUNCE_MS = 150;
@@ -57,6 +59,7 @@ const ReaderScreen = () => {
 
   const { state } = useLocation();
   const { item } = state || {};
+  const { visible, scrollToTop } = useScrollToTop();
 
   const content = useContent(
     item?.title,
@@ -378,7 +381,16 @@ const ReaderScreen = () => {
         }
       />
 
-      <div className="app-content-slider">
+      <div
+        className="app-content-slider"
+        style={{
+          width: "100%",
+          maxWidth: 800,
+          margin: "0 auto",
+          padding: "0 16px",
+          boxSizing: "border-box",
+        }}
+      >
         {searchOpen && debouncedQuery.trim() && matches.length === 0 && (
           <div className="reader-no-matches">No matches found</div>
         )}
@@ -391,6 +403,12 @@ const ReaderScreen = () => {
           ) : null}
         </div>
       </div>
+
+      <ScrollToTopButton
+        visible={visible}
+        onPress={scrollToTop}
+        align="right"
+      />
 
       {/* Language Modal */}
       <BottomSheetModal
