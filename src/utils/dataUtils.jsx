@@ -1,14 +1,12 @@
-import { API_URL, CACHED_DATA_KEYS, DATA_URLS } from "../constants.jsx";
+import { API_URL, CACHED_DATA_KEYS } from "../constants.jsx";
 
 // Default constants for data thresholds
 export const DEFAULT_DATA_THRESHOLDS = {
   HOME: 1 * 60 * 60 * 1000, // 1 hour in milliseconds
   LIST: 2 * 60 * 60 * 1000, // 2 hours in milliseconds
   READER: 1 * 60 * 60 * 1000, // 1 hour in milliseconds
-  SETTING: 15 * 24 * 60 * 60 * 1000, // 15 days in milliseconds
+  SETTINGS: 15 * 24 * 60 * 60 * 1000, // 15 days in milliseconds
 };
-
-export const DATA_THRESHOLDS = { ...DEFAULT_DATA_THRESHOLDS };
 
 /**
  * Initialize cache thresholds in localStorage if not present
@@ -25,12 +23,18 @@ export const initCacheThresholds = () => {
 };
 
 /**
- * Get dynamic cache thresholds from localStorage
+ * Get dynamic cache thresholds from localStorage.
+ * Migrates the old SETTING key to SETTINGS.
  */
 export const getCacheThresholds = () => {
   try {
     const custom = getJSON(CACHED_DATA_KEYS.CACHE_THRESHOLDS);
-    return { ...DEFAULT_DATA_THRESHOLDS, ...(custom || {}) };
+    const { SETTING, ...saved } = custom || {};
+    return {
+      ...DEFAULT_DATA_THRESHOLDS,
+      ...(SETTING != null && { SETTINGS: SETTING }),
+      ...saved,
+    };
   } catch (error) {
     console.error("Error fetching cache thresholds:", error);
     return DEFAULT_DATA_THRESHOLDS;
@@ -45,68 +49,6 @@ export const saveCacheThresholds = (thresholds) => {
     storeJSON(CACHED_DATA_KEYS.CACHE_THRESHOLDS, thresholds);
   } catch (error) {
     console.error("Error saving cache thresholds:", error);
-  }
-};
-
-/**
- * Initialize API_URL and DATA_URLS in localStorage if not present
- */
-export const initApiUrlToStorage = () => {
-  try {
-    const existingApiUrl = getItem(CACHED_DATA_KEYS.API_URL);
-    if (!existingApiUrl) {
-      storeItem(CACHED_DATA_KEYS.API_URL, API_URL);
-      storeJSON(CACHED_DATA_KEYS.DATA_URLS, DATA_URLS);
-    }
-  } catch (error) {
-    console.error("Error initializing API URL:", error);
-  }
-};
-
-/**
- * Get current API_URL from localStorage
- */
-export const getApiUrl = () => {
-  try {
-    const stored = getItem(CACHED_DATA_KEYS.API_URL);
-    return stored || API_URL;
-  } catch (error) {
-    console.error("Error getting API URL:", error);
-    return API_URL;
-  }
-};
-
-/**
- * Get dynamic DATA_URLS from localStorage
- */
-export const getDynamicDataUrls = () => {
-  try {
-    const stored = getJSON(CACHED_DATA_KEYS.DATA_URLS);
-    return stored || DATA_URLS;
-  } catch (error) {
-    console.error("Error getting dynamic DATA_URLS:", error);
-    return DATA_URLS;
-  }
-};
-
-/**
- * Update API_URL in localStorage and recalculate DATA_URLS
- */
-export const updateApiUrl = (newApiUrl) => {
-  try {
-    const baseUrl = newApiUrl.trim().replace(/\/+$/, "");
-    storeItem(CACHED_DATA_KEYS.API_URL, baseUrl);
-    const updatedDataUrls = {
-      HOME: `${baseUrl}/home-screen-data`,
-      SETTINGS: `${baseUrl}/setting-screen-data`,
-      HOME_SCREEN: `${baseUrl}/home-screen-data`,
-      SETTINGS_SCREEN: `${baseUrl}/setting-screen-data`,
-    };
-    storeJSON(CACHED_DATA_KEYS.DATA_URLS, updatedDataUrls);
-    return updatedDataUrls;
-  } catch (error) {
-    console.error("Error updating API URL:", error);
-    return DATA_URLS;
   }
 };
 
@@ -171,158 +113,215 @@ export const isInternetConnected = () => {
   }
 };
 
-/**
- * Helper function to compare the time difference between current time and last fetch time.
- */
-export const compareTimeDifference = (
-  currentTime,
-  lastFetchTime,
-  threshold,
-) => {
-  const timeDifference = lastFetchTime
-    ? currentTime - parseInt(lastFetchTime)
-    : threshold;
+export const getApiUrl = () => getItem(CACHED_DATA_KEYS.API_URL) || API_URL;
 
-  return timeDifference > threshold;
-};
+export const updateApiUrl = (url) =>
+  storeItem(CACHED_DATA_KEYS.API_URL, url.trim().replace(/\/+$/, ""));
 
-/**
- * Helper function to handle data fetching and caching.
- */
-export const dataHelper = async (KEYNAME, URL, SCREEN_TYPE) => {
-  try {
-    const screenKey = (SCREEN_TYPE || "HOME")
-      .toUpperCase()
-      .replace("_SCREEN", "");
-    const thresholds = getCacheThresholds();
-    const threshold =
-      thresholds[screenKey] ??
-      DEFAULT_DATA_THRESHOLDS[screenKey] ??
-      DEFAULT_DATA_THRESHOLDS.HOME;
+const prefix = "content:v2:";
+const pending = new Map();
+let generation = 0;
 
-    if (threshold === 0) {
-      const freshData = await fetchAndStoreData(KEYNAME, URL);
-      if (freshData) return freshData;
-    }
+async function configuration() {
+  const version = generation;
+  const [thresholds, base, env, offline] = await Promise.all([
+    getCacheThresholds(),
+    getApiUrl(),
+    getItem(CACHED_DATA_KEYS.ENV),
+    Promise.resolve().then(() => isInternetConnected() === false),
+  ]);
+  return {
+    version,
+    thresholds,
+    base,
+    env: env || "prod",
+    offline,
+  };
+}
 
-    const cachedData = getJSON(KEYNAME);
-    const lastFetchTime = getItem(`${KEYNAME}_lastFetchTime`);
+function endpoint(path, { base, env }) {
+  // Older category responses can contain absolute URLs for the default API.
+  if (path.startsWith(API_URL + "/")) path = path.slice(API_URL.length);
+  const url = /^https?:\/\//i.test(path)
+    ? path
+    : base + "/" + path.replace(/^\/+/, "");
+  return (
+    url + (url.includes("?") ? "&" : "?") + "env=" + encodeURIComponent(env)
+  );
+}
 
-    if (cachedData) {
-      const currentTime = new Date().getTime();
-      const shouldFetchFromOnline = compareTimeDifference(
-        currentTime,
-        lastFetchTime,
-        threshold,
-      );
-      if (!lastFetchTime || shouldFetchFromOnline) {
-        fetchAndStoreData(KEYNAME, URL);
-      }
-      return cachedData;
-    } else {
-      const data = await fetchAndStoreData(KEYNAME, URL);
-      return data;
-    }
-  } catch (error) {
-    console.error(`Error fetching ${SCREEN_TYPE} data:`, error);
-    return null;
-  }
-};
+const validLines = (lines) =>
+  Array.isArray(lines) &&
+  lines.every((line) => line == null || typeof line === "string");
+const validTranslations = (translations) =>
+  Object.values(translations || {}).every(
+    (value) => value?.text == null || validLines(value.text),
+  );
 
-/**
- * Helper function to fetch and store data in localStorage.
- * Automatically replaces default API URL base with current custom API URL if set.
- */
-export const fetchAndStoreData = async (KEYNAME, URL) => {
-  try {
-    const isConnected = isInternetConnected();
-    const env = getItem(CACHED_DATA_KEYS.ENV) || "prod";
-    const baseUrl = getApiUrl();
-
-    let targetUrl = URL;
-
-    if (baseUrl) {
-      if (targetUrl.startsWith(API_URL)) {
-        targetUrl = targetUrl.replace(API_URL, baseUrl);
-      } else if (
-        targetUrl.startsWith("https://jayanthbm.github.io/stothram-data")
-      ) {
-        targetUrl = targetUrl.replace(
-          "https://jayanthbm.github.io/stothram-data",
-          baseUrl,
-        );
-      }
-    }
-
-    let newURL;
-    if (targetUrl.includes("https://") || targetUrl.includes("http://")) {
-      newURL = `${targetUrl}${targetUrl.includes("?") ? "&" : "?"}env=${env}`;
-    } else {
-      const cleanUrl = targetUrl.startsWith("/") ? targetUrl : `/${targetUrl}`;
-      console.log("cleanUrl", cleanUrl);
-      newURL = `${baseUrl}${cleanUrl}${cleanUrl.includes("?") ? "&" : "?"}env=${env}`;
-    }
-
-    if (isConnected) {
-      if (URL.endsWith(".pdf")) {
-        return fetchAndStorePDF(KEYNAME, URL);
-      } else {
-        const response = await fetch(newURL);
-        const data = await response.json();
-        storeJSON(KEYNAME, data);
-        storeItem(`${KEYNAME}_lastFetchTime`, new Date().getTime().toString());
-        return data;
-      }
-    } else {
-      console.log("No internet connection. Data fetching skipped.");
-      return null;
-    }
-  } catch (error) {
-    console.error(`Error fetching data from online (${KEYNAME}):`, error);
-    return null;
-  }
-};
-
-/**
- * Helper function to fetch and store PDF URL in localStorage
- */
-export const fetchAndStorePDF = async (KEYNAME, URL) => {
-  try {
-    const isConnected = isInternetConnected();
-
-    if (isConnected) {
-      storeItem(KEYNAME, URL);
-      storeItem(`${KEYNAME}_lastFetchTime`, new Date().getTime().toString());
-      return URL;
-    } else {
-      console.log("No internet connection. Data fetching skipped.");
-      return null;
-    }
-  } catch (error) {
-    console.error(`Error fetching PDF URL from online (${KEYNAME}):`, error);
-    return null;
-  }
-};
-
-/**
- * Prefetch data for multiple data objects asynchronously.
- */
-export const preFetcher = async (dataArray, SCREEN_TYPE) => {
-  try {
-    if (!Array.isArray(dataArray)) return false;
-    const fetchPromises = dataArray.map((dataObject) =>
-      dataObject.dataUrl
-        ? dataHelper(dataObject.title, dataObject.dataUrl, SCREEN_TYPE)
-        : Promise.resolve(null),
+function valid(data, type) {
+  if (!data || data.error || data.success === false) return false;
+  if (type === "SETTINGS")
+    return (
+      Array.isArray(data.contributions) &&
+      data.contributions.every(
+        (person) =>
+          typeof person?.name === "string" && typeof person.role === "string",
+      )
     );
-
-    await Promise.all(fetchPromises);
-    return true;
-  } catch (error) {
-    console.error("Error in preFetcher:", error);
-    return false;
+  if (type === "READER") {
+    const languages = data.supportedLanguages;
+    return (
+      Array.isArray(data.content) &&
+      [languages?.text, languages?.transliterations].every(
+        (v) =>
+          v == null ||
+          (Array.isArray(v) && v.every((lang) => typeof lang === "string")),
+      ) &&
+      data.content.every((block) => {
+        if (!block || typeof block !== "object") return false;
+        if (block.type === "subheading") return typeof block.title === "string";
+        const lines = block.text ?? block.lines;
+        return (
+          validLines(lines) &&
+          validTranslations(block.meanings) &&
+          validTranslations(block.transliterations) &&
+          (block.audio?.url == null || typeof block.audio.url === "string")
+        );
+      })
+    );
   }
-};
+  return (
+    Array.isArray(data.data) &&
+    data.data.every(
+      (entry) =>
+        typeof entry?.title === "string" &&
+        typeof entry.dataUrl === "string" &&
+        entry.dataUrl.length > 0 &&
+        (entry.displayTitle == null ||
+          typeof entry.displayTitle === "string"),
+    )
+  );
+}
+
+async function download(url, type, version) {
+  for (let attempt = 0; attempt < 2 && version === generation; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    try {
+      const response = await fetch(url, { signal: controller.signal });
+      if (response.ok) {
+        const data = await response.json();
+        return valid(data, type) ? data : null;
+      }
+      if (response.status < 500 && response.status !== 408) return null;
+    } catch (error) {
+      if (error instanceof SyntaxError) return null;
+    } finally {
+      clearTimeout(timer);
+    }
+    if (!attempt) await new Promise((resolve) => setTimeout(resolve, 350));
+  }
+  return null;
+}
+
+function refresh(key, url, type, version) {
+  if (pending.has(key)) return pending.get(key);
+  const request = download(url, type, version)
+    .then(async (data) => {
+      if (!data || version !== generation) return null;
+      // Commit the body and its freshness timestamp together.
+      await storeJSON(key, { data, time: Date.now() });
+      return data;
+    })
+    .finally(() => {
+      if (pending.get(key) === request) pending.delete(key);
+    });
+  pending.set(key, request);
+  return request;
+}
+
+// The callback displays stale content immediately while refresh is in progress.
+export async function loadContent(title, path, screen, onCached, config) {
+  const settings = config || (await configuration());
+  if (settings.version !== generation || !path) return { data: null };
+  const type = screen.toUpperCase();
+  const url = endpoint(path, settings);
+  const key = prefix + type + ":" + url;
+  const ttl = settings.thresholds[type];
+  let entry = getJSON(key);
+  if (!entry && title && settings.base === API_URL && settings.env === "prod") {
+    // Legacy title keys lack a URL. Keep them available until a URL-keyed
+    // response succeeds, but always revalidate them when online.
+    const legacy = getJSON(title);
+    if (valid(legacy, type)) entry = { data: legacy, time: 0 };
+  }
+  const cached = valid(entry?.data, type) ? entry.data : null;
+  if (settings.version !== generation) return { data: null };
+  if (
+    settings.offline ||
+    (cached && ttl > 0 && Date.now() - entry.time < ttl)
+  ) {
+    return { data: cached, offline: settings.offline };
+  }
+  if (cached && ttl !== 0) onCached?.(cached);
+  const fresh = await refresh(key, url, type, settings.version);
+  if (settings.version !== generation) return { data: null };
+  return { data: fresh || cached, stale: !fresh };
+}
+
+// A shared pool bounds background work across screens. User-initiated loads
+// bypass the queue and join any download already in progress.
+// Each worker chains batches so overlapping screen loads share the same limit.
+const workers = Array.from({ length: 4 }, () => Promise.resolve());
+
+export async function preFetcher(items, screen) {
+  if (!items?.length) return;
+  const settings = await configuration();
+  if (
+    settings.offline ||
+    settings.version !== generation ||
+    !settings.thresholds[screen.toUpperCase()]
+  )
+    return;
+
+  const remaining = items.values();
+  async function run() {
+    for (const item of remaining) {
+      if (settings.version !== generation) return;
+      if (!item.dataUrl) continue;
+      try {
+        await loadContent(item.title, item.dataUrl, screen, null, settings);
+      } catch (error) {
+        console.warn("Prefetch failed", error);
+      }
+    }
+  }
+  for (let i = 0; i < workers.length; i++)
+    workers[i] = workers[i].then(run, run);
+  await Promise.all(workers);
+}
+
+export async function clearContentCache(includeSettings) {
+  generation++;
+
+  pending.clear();
+  const keys = Object.keys(localStorage);
+  const remove = new Set();
+  const suffix = "_lastFetchTime";
+  for (const key of keys) {
+    if (key.startsWith(prefix)) {
+      if (includeSettings || !key.startsWith(prefix + "SETTINGS:"))
+        remove.add(key);
+    } else if (key.endsWith(suffix)) {
+      const title = key.slice(0, -suffix.length);
+      if (!includeSettings && title === CACHED_DATA_KEYS.SETTINGS) continue;
+      remove.add(key);
+      remove.add(title);
+    }
+  }
+  remove.forEach((key) => localStorage.removeItem(key));
+  return remove.size;
+}
 
 /**
  * Get OS Info

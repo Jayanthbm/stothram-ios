@@ -2,11 +2,11 @@ export const SCREEN_NAMES = {
   HOME_SCREEN: "HOME",
   LIST_SCREEN: "LIST",
   READER_SCREEN: "READER",
-  SETTINGS_SCREEN: "SETTING",
+  SETTINGS_SCREEN: "SETTINGS",
   HOME: "HOME",
   LIST: "LIST",
   READER: "READER",
-  SETTINGS: "SETTING",
+  SETTINGS: "SETTINGS",
 };
 
 export const API_URL = "https://stothram-api.jayanthbharadwajm.workers.dev/api";

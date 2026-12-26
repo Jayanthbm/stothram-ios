@@ -3,8 +3,13 @@ import { ToastContainer } from "react-toastify";
 import "./App.css";
 import Navigation from "./Navigation.jsx";
 import { ThemeContext } from "./context/themeContext.jsx";
+import { initCacheThresholds } from "./utils/dataUtils.jsx";
 function App() {
   const { darkmode } = useContext(ThemeContext);
+
+  useEffect(() => {
+    initCacheThresholds();
+  }, []);
 
   useEffect(() => {
     if (darkmode) {

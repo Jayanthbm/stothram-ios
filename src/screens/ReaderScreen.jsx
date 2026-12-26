@@ -25,23 +25,24 @@ import AppBar from "../components/AppBar.jsx";
 import BottomSheetModal from "../components/BottomSheetModal.jsx";
 import IconList from "../components/IconList.jsx";
 import NoDataCard from "../components/NoDataCard.jsx";
+import ContentStatus from "../components/ContentStatus.jsx";
 import ReaderParagraph from "../components/ReaderParagraph.jsx";
 import ReaderSubheading from "../components/ReaderSubheading.jsx";
 import ReaderAudioButton from "../components/ReaderAudioButton.jsx";
 import SearchBar from "../components/SearchBar.jsx";
 
 import { ThemeContext } from "../context/themeContext.jsx";
-import { dataHelper, getItem, storeItem } from "../utils/dataUtils.jsx";
+import { getItem, storeItem } from "../utils/dataUtils.jsx";
 import { CACHED_DATA_KEYS, SCREEN_NAMES } from "../constants.jsx";
 import {
   extractAudioUrl,
   getAvailableLanguages,
   getAvailableMeaningLanguages,
   getFontForLanguage,
-  hasMeaningsInContent,
 } from "../utils/readerUtils.jsx";
 import { buildSearchIndex, searchIndex } from "../utils/readerSearch.js";
 import { stopAudioTrack } from "../services/audioService.js";
+import useContent from "../utils/useContent.js";
 
 const LANGUAGE_MAPPER = { kn: "Kannada", en: "English" };
 const SEARCH_DEBOUNCE_MS = 150;
@@ -57,15 +58,29 @@ const ReaderScreen = () => {
   const { state } = useLocation();
   const { item } = state || {};
 
-  const [displayTitle, setDisplayTitle] = useState("");
-  const [readerData, setReaderData] = useState(null);
-  const [languages, setLanguages] = useState([]);
-  const [currentLanguage, setCurrentLanguage] = useState("kn");
+  const content = useContent(
+    item?.title,
+    item?.dataUrl,
+    SCREEN_NAMES.READER,
+  );
+  const readerData = content.data;
+  const displayTitle = readerData?.title || item?.displayTitle || item?.title;
+  const languages = useMemo(
+    () => getAvailableLanguages(readerData?.supportedLanguages),
+    [readerData],
+  );
+  const [selectedLanguage, setSelectedLanguage] = useState(null);
+  const currentLanguage = languages.includes(selectedLanguage)
+    ? selectedLanguage
+    : readerData?.defaultLanguage || "kn";
   const [showLanguageModal, setShowLanguageModal] = useState(false);
 
   const [showMeanings, setShowMeanings] = useState(false);
   const [meaningLanguage, setMeaningLanguage] = useState(null);
-  const [meaningLanguages, setMeaningLanguages] = useState([]);
+  const meaningLanguages = useMemo(
+    () => getAvailableMeaningLanguages(readerData),
+    [readerData],
+  );
   const [showMeaningLanguageModal, setShowMeaningLanguageModal] =
     useState(false);
 
@@ -97,46 +112,7 @@ const ReaderScreen = () => {
     storeItem(CACHED_DATA_KEYS.MEANING_LANGUAGE, lang);
   };
 
-  const hasMeanings = useMemo(() => {
-    return hasMeaningsInContent(readerData);
-  }, [readerData]);
-
-  // Fetch reader data
-  useEffect(() => {
-    if (!item?.dataUrl) return;
-
-    const fetchData = async () => {
-      try {
-        const fetchedData = await dataHelper(
-          item.title,
-          item.dataUrl,
-          SCREEN_NAMES.READER_SCREEN,
-        );
-        if (fetchedData) {
-          setReaderData(fetchedData);
-          setDisplayTitle(
-            fetchedData.title || item?.displayTitle || item?.title,
-          );
-
-          const defaultLang = fetchedData.defaultLanguage || "kn";
-          const availableLangs = getAvailableLanguages(
-            fetchedData.supportedLanguages,
-          );
-          const availableMeaningLangs =
-            getAvailableMeaningLanguages(fetchedData);
-
-          setLanguages(availableLangs);
-          setCurrentLanguage(defaultLang);
-          setMeaningLanguages(availableMeaningLangs);
-        }
-      } catch (error) {
-        console.error("Error fetching reader data:", error);
-      }
-    };
-
-    setDisplayTitle(item?.displayTitle || item?.title);
-    fetchData();
-  }, [item]);
+  const hasMeanings = meaningLanguages.length > 0;
 
   // 🔹 Search index for the currently displayed text
   const searchContentIndex = useMemo(
@@ -407,11 +383,12 @@ const ReaderScreen = () => {
           <div className="reader-no-matches">No matches found</div>
         )}
         <div ref={contentRef} className="reader-content">
+          <ContentStatus state={content} />
           {readerData?.content?.length ? (
             readerData.content.map(renderItem)
-          ) : (
+          ) : readerData ? (
             <NoDataCard title="No content available" />
-          )}
+          ) : null}
         </div>
       </div>
 
@@ -433,7 +410,7 @@ const ReaderScreen = () => {
               ) : null
             }
             onPress={() => {
-              setCurrentLanguage(language);
+              setSelectedLanguage(language);
               setShowLanguageModal(false);
             }}
           />

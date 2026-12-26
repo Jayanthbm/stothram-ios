@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useMemo, useState } from "react";
+import { useContext, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { MdOutlineLightMode, MdOutlineDarkMode } from "react-icons/md";
 import { FiGrid, FiList } from "react-icons/fi";
@@ -6,13 +6,14 @@ import { LuNotepadText } from "react-icons/lu";
 import { MdSearchOff } from "react-icons/md";
 import { SCREEN_NAMES } from "../constants.jsx";
 import { ThemeContext } from "../context/themeContext.jsx";
-import { dataHelper, preFetcher } from "../utils/dataUtils.jsx";
+import useContent from "../utils/useContent.js";
 
 import AppBar from "../components/AppBar.jsx";
 import SearchBar from "../components/SearchBar.jsx";
 import Card from "../components/Card.jsx";
 import NoDataCard from "../components/NoDataCard.jsx";
 import IconList from "../components/IconList.jsx";
+import ContentStatus from "../components/ContentStatus.jsx";
 
 const ListScreen = () => {
   const {
@@ -24,36 +25,19 @@ const ListScreen = () => {
   } = useContext(ThemeContext);
 
   const navigate = useNavigate();
-  const { state } = useLocation();
-  const { type } = state || {};
+  const { state: routeState } = useLocation();
+  const { type } = routeState || {};
+  const title = type?.title || "";
+  const dataUrl = type?.dataUrl || null;
 
-  const [title, setTitle] = useState("");
-  const [dataUrl, setDataUrl] = useState(null);
-  const [list, setList] = useState([]);
+  const content = useContent(
+    title,
+    dataUrl,
+    SCREEN_NAMES.LIST,
+    SCREEN_NAMES.READER,
+  );
+  const list = useMemo(() => content.data?.data ?? [], [content.data]);
   const [searchValue, setSearchValue] = useState("");
-
-  /* -------------------- Init -------------------- */
-
-  useEffect(() => {
-    if (type) {
-      setTitle(type.title);
-      setDataUrl(type.dataUrl);
-    }
-  }, [type]);
-
-  useEffect(() => {
-    if (!dataUrl) return;
-
-    const load = async () => {
-      const result = await dataHelper(title, dataUrl, SCREEN_NAMES.LIST_SCREEN);
-      if (result?.data) {
-        setList(result.data);
-        preFetcher(result.data, SCREEN_NAMES.READER_SCREEN);
-      }
-    };
-
-    load();
-  }, [dataUrl, title]);
 
   /* -------------------- Search -------------------- */
 
@@ -151,6 +135,7 @@ const ListScreen = () => {
           onClear={() => setSearchValue("")}
           placeholder={`Search ${title}`}
         />
+        {dataUrl && <ContentStatus state={content} />}
       </div>
 
       <div

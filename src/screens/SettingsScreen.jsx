@@ -4,6 +4,7 @@ import IconList from "../components/IconList.jsx";
 import MaterialSwitch from "../components/MaterialSwitch.jsx";
 import ListHeader from "../components/ListHeader.jsx";
 import BottomSheetModal from "../components/BottomSheetModal.jsx";
+import ContentStatus from "../components/ContentStatus.jsx";
 
 import {
   MdDarkMode,
@@ -26,11 +27,11 @@ import {
 } from "react-icons/md";
 
 import { ThemeContext } from "../context/themeContext.jsx";
+import useContent from "../utils/useContent.js";
 import {
-  dataHelper,
+  clearContentCache,
   getApiUrl,
   getCacheThresholds,
-  getDynamicDataUrls,
   getItem,
   saveCacheThresholds,
   storeItem,
@@ -76,7 +77,12 @@ const formatCacheLabel = (value) => {
 const SettingsScreen = () => {
   const { toggleDarkMode, darkmode, toggleDarkSwitch, darkSwitch } =
     useContext(ThemeContext);
-  const [contributions, setContributions] = useState([]);
+  const contentState = useContent(
+    CACHED_DATA_KEYS.SETTINGS,
+    DATA_URLS.SETTINGS,
+    SCREEN_NAMES.SETTINGS,
+  );
+  const contributions = contentState.data?.contributions || [];
 
   const [devMenu, setDevMenu] = useState(false);
   const [showEnvModal, setShowEnvModal] = useState(false);
@@ -92,24 +98,6 @@ const SettingsScreen = () => {
 
   const fetchData = async () => {
     try {
-      const dynamicUrls = getDynamicDataUrls();
-      const settingsUrl =
-        dynamicUrls?.SETTINGS_SCREEN ||
-        dynamicUrls?.SETTINGS ||
-        DATA_URLS.SETTINGS_SCREEN;
-      const fetchedData = await dataHelper(
-        CACHED_DATA_KEYS.SETTINGS_SCREEN,
-        settingsUrl,
-        SCREEN_NAMES.SETTINGS_SCREEN,
-      );
-      if (fetchedData) {
-        setContributions(
-          Array.isArray(fetchedData?.contributions)
-            ? fetchedData.contributions
-            : [],
-        );
-      }
-
       const devValue = getItem(CACHED_DATA_KEYS.DEVMENU) || "0";
       setDevMenu(devValue === "1");
 
@@ -151,32 +139,12 @@ const SettingsScreen = () => {
     }
   };
 
-  const clearLastFetchCache = (force = false, shouldRestart = true) => {
+  const clearLastFetchCache = async (force = false, shouldRestart = true) => {
     try {
-      const keysToPreserve = new Set([
-        CACHED_DATA_KEYS.DEVMENU,
-        CACHED_DATA_KEYS.ENV,
-        CACHED_DATA_KEYS.CACHE_THRESHOLDS,
-        CACHED_DATA_KEYS.API_URL,
-        CACHED_DATA_KEYS.API_URL_EDIT_MENU,
-        CACHED_DATA_KEYS.DATA_URLS,
-        "@darkmode",
-        "@darkmodetoggle",
-        "@fontSize",
-      ]);
-
-      if (!force) {
-        keysToPreserve.add(CACHED_DATA_KEYS.SETTINGS_SCREEN);
-        keysToPreserve.add(`${CACHED_DATA_KEYS.SETTINGS_SCREEN}_lastFetchTime`);
-      }
-
-      const allKeys = Object.keys(localStorage);
-      const keysToRemove = allKeys.filter((key) => !keysToPreserve.has(key));
-      keysToRemove.forEach((key) => localStorage.removeItem(key));
-
+      const count = await clearContentCache(force);
       const message = force
-        ? `${keysToRemove.length} entries removed`
-        : `${keysToRemove.length} entries removed (Settings preserved)`;
+        ? `${count} entries removed`
+        : `${count} entries removed (Settings preserved)`;
       alert(`Cache Cleared ✅\n${message}`);
 
       if (shouldRestart) {
@@ -233,8 +201,8 @@ const SettingsScreen = () => {
   };
 
   const handleSaveApiUrl = () => {
-    if (!inputApiUrl || !inputApiUrl.trim()) {
-      alert("Please enter a valid API URL");
+    if (!/^https?:\/\/[^\s?#]+$/i.test(inputApiUrl.trim())) {
+      alert("Invalid URL\nPlease enter a valid API URL");
       return;
     }
     setShowApiModal(false);
@@ -295,6 +263,7 @@ const SettingsScreen = () => {
     <>
       <AppBar showBack title="Settings" rightIcons={[]} />
       <div className="app-content" style={{ paddingBottom: 60 }}>
+        <ContentStatus state={contentState} />
         <ListHeader title="General Settings" />
 
         <IconList
@@ -390,8 +359,8 @@ const SettingsScreen = () => {
             <IconList
               leftIcon={<MdSettings size={22} />}
               title="Settings Screen Cache"
-              subtitle={`Current: ${formatCacheLabel(thresholds.SETTING)}`}
-              onPress={() => setSelectedScreenForThreshold("SETTING")}
+              subtitle={`Current: ${formatCacheLabel(thresholds.SETTINGS)}`}
+              onPress={() => setSelectedScreenForThreshold("SETTINGS")}
             />
           </>
         )}

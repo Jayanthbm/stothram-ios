@@ -1,0 +1,27 @@
+.content-status {
+  text-align: center;
+  padding: 4px 16px;
+  font-size: 14px;
+  color: var(--on-surface-variant);
+}
+
+.content-status--loading {
+  display: flex;
+  justify-content: center;
+  margin: 24px 0;
+}
+
+.content-status__spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--outline-variant);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: content-status-spin 800ms linear infinite;
+}
+
+@keyframes content-status-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

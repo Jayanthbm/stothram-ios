@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useContext, useEffect, useMemo, useRef } from "react";
 import { MdOutlineLightMode, MdOutlineDarkMode } from "react-icons/md";
 import { FiSettings } from "react-icons/fi";
 import { MdMenuBook } from "react-icons/md";
@@ -9,19 +9,21 @@ import { useNavigate } from "react-router-dom";
 
 import { CACHED_DATA_KEYS, DATA_URLS, SCREEN_NAMES } from "../constants.jsx";
 import { ThemeContext } from "../context/themeContext.jsx";
-import {
-  dataHelper,
-  getDynamicDataUrls,
-  preFetcher,
-  storeItem,
-  storeJSON,
-} from "../utils/dataUtils.jsx";
+import { storeItem, storeJSON } from "../utils/dataUtils.jsx";
+import useContent from "../utils/useContent.js";
 import Card from "../components/Card.jsx";
 import AppBar from "../components/AppBar.jsx";
+import ContentStatus from "../components/ContentStatus.jsx";
 
 const HomeScreen = () => {
   const navigate = useNavigate();
-  const [types, setTypes] = useState([]);
+  const content = useContent(
+    CACHED_DATA_KEYS.HOME,
+    DATA_URLS.HOME,
+    SCREEN_NAMES.HOME,
+    SCREEN_NAMES.LIST,
+  );
+  const types = content.data?.data ?? [];
   const {
     darkmode,
     darkSwitch: showDarkSwitch,
@@ -30,30 +32,11 @@ const HomeScreen = () => {
   const windowSize = useRef([window.innerWidth, window.innerHeight]);
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const dynamicUrls = getDynamicDataUrls();
-        const homeUrl =
-          dynamicUrls?.HOME_SCREEN ||
-          dynamicUrls?.HOME ||
-          DATA_URLS.HOME_SCREEN;
-        const fetchedData = await dataHelper(
-          CACHED_DATA_KEYS.HOME_SCREEN,
-          homeUrl,
-          SCREEN_NAMES.HOME_SCREEN,
-        );
-        if (fetchedData) {
-          setTypes(fetchedData?.data);
-          storeItem(CACHED_DATA_KEYS.UPI_ID, fetchedData?.UPI_ID);
-          storeJSON(CACHED_DATA_KEYS.UPI_DATA, fetchedData?.upi_data);
-          preFetcher(fetchedData?.data, SCREEN_NAMES.LIST_SCREEN);
-        }
-      } catch (error) {
-        console.error("Error fetching data:", error);
-      }
-    };
-    fetchData();
-  }, []);
+    if (content.data) {
+      storeItem(CACHED_DATA_KEYS.UPI_ID, content.data.UPI_ID);
+      storeJSON(CACHED_DATA_KEYS.UPI_DATA, content.data.upi_data);
+    }
+  }, [content.data]);
 
   const handlePress = (type) => {
     navigate("/list", { state: { type } });
@@ -127,6 +110,7 @@ const HomeScreen = () => {
   return (
     <>
       <AppBar showBack={false} title="Stothram" rightIcons={rightIcons} />
+      <ContentStatus state={content} />
       <div
         style={{
           display: "flex",
