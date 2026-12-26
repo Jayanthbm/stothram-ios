@@ -85,6 +85,25 @@
   overflow: hidden;
 }
 
+.appbar__title-container--node {
+  overflow: visible;
+}
+
+/* Reader search header */
+.reader-search-header {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  width: 100%;
+}
+
+.reader-search-count {
+  margin-left: 8px;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--on-surface);
+}
+
 .appbar__title {
   font-size: 20px;
   font-weight: 600;

@@ -11,14 +11,20 @@ const ICON_TOUCH = 44;
 export default function AppBar({
   showBack = true,
   title = "Stothram",
+  titleNode,
   rightIcons = [],
+  onBackPress,
   slider = false,
   audioPlayer = null,
 }) {
   const navigate = useNavigate();
   const { font, updateFont } = useContext(ThemeContext);
 
-  const onBackPress = () => {
+  const handleBackPress = () => {
+    if (onBackPress) {
+      onBackPress();
+      return;
+    }
     navigate(-1);
   };
 
@@ -36,7 +42,7 @@ export default function AppBar({
           {showBack ? (
             <button
               className="appbar__icon-btn"
-              onClick={onBackPress}
+              onClick={handleBackPress}
               aria-label="Go back"
             >
               <span className="appbar__icon">
@@ -49,10 +55,16 @@ export default function AppBar({
         </div>
 
         {/* TITLE */}
-        <div className="appbar__title-container">
-          <div className="appbar__title" title={title}>
-            {title}
-          </div>
+        <div
+          className={`appbar__title-container ${
+            titleNode ? "appbar__title-container--node" : ""
+          }`}
+        >
+          {titleNode || (
+            <div className="appbar__title" title={title}>
+              {title}
+            </div>
+          )}
         </div>
 
         {/* RIGHT */}

@@ -116,6 +116,30 @@
   overflow-wrap: anywhere;
   word-break: break-word;
 }
+
+/* Reader search match highlight */
+.reader-line--highlight {
+  background-color: var(--primary-container);
+  border-radius: 6px;
+  padding: 0 4px;
+  margin-left: -4px;
+  margin-right: -4px;
+}
+
+.reader-line--active-highlight {
+  background-color: var(--warning-container);
+  border-radius: 6px;
+  padding: 0 4px;
+  margin-left: -4px;
+  margin-right: -4px;
+}
+
+.reader-no-matches {
+  text-align: center;
+  padding: 8px 16px;
+  font-size: 14px;
+  color: var(--on-surface-variant);
+}
 .chip {
   display: inline-flex;
   align-items: center;

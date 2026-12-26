@@ -21,16 +21,52 @@
 
 @font-face {
   font-family: "NudiParijatha";
-  src: url("./assets/fonts/NudiParijatha.ttf") format("truetype");
-  font-weight: normal;
+  src:
+    url("./assets/fonts/NF.woff2") format("woff2"),
+    url("./assets/fonts/NudiParijatha.ttf") format("truetype");
+  font-weight: 400;
   font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "NudiParijatha";
+  src:
+    url("./assets/fonts/NFB.woff2") format("woff2"),
+    url("./assets/fonts/NudiParijathaBold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
   font-family: "NudiParijathaBold";
-  src: url("./assets/fonts/NudiParijathaBold.ttf") format("truetype");
-  font-weight: normal;
+  src:
+    url("./assets/fonts/NFB.woff2") format("woff2"),
+    url("./assets/fonts/NudiParijathaBold.ttf") format("truetype");
+  font-weight: 700;
   font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "NF";
+  src:
+    url("./assets/fonts/NF.woff2") format("woff2"),
+    url("./assets/fonts/NudiParijatha.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "NFB";
+  src:
+    url("./assets/fonts/NFB.woff2") format("woff2"),
+    url("./assets/fonts/NudiParijathaBold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
 }
 
 :root {

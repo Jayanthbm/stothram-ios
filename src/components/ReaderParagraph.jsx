@@ -18,6 +18,8 @@ const ReaderParagraph = memo(
     showMeanings = false,
     meaningLanguage,
     fonts,
+    highlight,
+    blockIndex,
   }) => {
     const primaryText = item.text || item.lines || [];
     const transliteratedText = item.transliterations?.[currentLanguage]?.text;
@@ -59,6 +61,10 @@ const ReaderParagraph = memo(
             }
           }
 
+          const isHighlighted = highlight?.lines?.includes(index);
+          const isActiveHighlight =
+            isHighlighted && highlight?.activeLine === index;
+
           const fontStyleFamily = getFontFamily(
             line,
             fontFamily || item.fontFamily,
@@ -74,7 +80,19 @@ const ReaderParagraph = memo(
               : `${fontSize + 14}px`;
 
           return line?.trim() ? (
-            <div key={index} style={{ marginBottom: "6px" }}>
+            <div
+              key={index}
+              data-block={blockIndex}
+              data-line={index}
+              className={`reader-line ${
+                isHighlighted
+                  ? isActiveHighlight
+                    ? "reader-line--active-highlight"
+                    : "reader-line--highlight"
+                  : ""
+              }`}
+              style={{ marginBottom: "6px" }}
+            >
               <div
                 className="reader-text"
                 style={{

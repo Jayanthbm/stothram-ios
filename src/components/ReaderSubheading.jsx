@@ -1,29 +1,40 @@
 import React, { memo } from "react";
 import Card from "./Card.jsx";
 
-const ReaderSubheading = memo(({ item, title, fontFamily, font }) => {
-  const displayTitle = title || item?.title || "";
+const ReaderSubheading = memo(
+  ({ item, title, fontFamily, font, highlight, blockIndex }) => {
+    const displayTitle = title || item?.title || "";
+    const isHighlighted = highlight?.lines?.includes(0);
+    const isActiveHighlight = isHighlighted && highlight?.activeLine === 0;
 
-  return (
-    <Card
-      style={{
-        backgroundColor: "var(--surface-variant)",
-        padding: "6px",
-        margin: "8px 0",
-      }}
-      disableRipple
-    >
-      <div
+    return (
+      <Card
         style={{
-          textAlign: "center",
-          fontSize: `${parseInt(font || 16) + 2}px`,
-          fontWeight: 500,
+          backgroundColor: isHighlighted
+            ? isActiveHighlight
+              ? "var(--warning-container)"
+              : "var(--primary-container)"
+            : "var(--surface-variant)",
+          padding: "6px",
+          margin: "8px 0",
         }}
+        disableRipple
       >
-        {displayTitle}
-      </div>
-    </Card>
-  );
-});
+        <div
+          data-block={blockIndex}
+          data-line={0}
+          style={{
+            textAlign: "center",
+            fontSize: `${parseInt(font || 16) + 2}px`,
+            fontWeight: 500,
+            fontFamily: fontFamily || undefined,
+          }}
+        >
+          {displayTitle}
+        </div>
+      </Card>
+    );
+  },
+);
 
 export default ReaderSubheading;
