@@ -25,6 +25,8 @@
 
 .audio-top-idle-container {
   width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   padding: 4px 24px;
   display: flex;
   justify-content: flex-start;
@@ -32,6 +34,7 @@
 
 .audio-top-container {
   width: 100%;
+  max-width: 100%;
   padding: 6px 16px;
   box-sizing: border-box;
 }

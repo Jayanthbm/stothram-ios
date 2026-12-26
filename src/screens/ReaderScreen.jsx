@@ -31,6 +31,7 @@ import ReaderParagraph from "../components/ReaderParagraph.jsx";
 import ReaderSubheading from "../components/ReaderSubheading.jsx";
 import ReaderAudioButton from "../components/ReaderAudioButton.jsx";
 import SearchBar from "../components/SearchBar.jsx";
+import MaterialSlider from "../components/MaterialSlider.jsx";
 
 import { ThemeContext } from "../context/themeContext.jsx";
 import { getItem, storeItem } from "../utils/dataUtils.jsx";
@@ -52,6 +53,7 @@ const SEARCH_DEBOUNCE_MS = 150;
 const ReaderScreen = () => {
   const {
     font,
+    updateFont,
     darkmode,
     darkSwitch: showDarkSwitch,
     toggleDarkMode,
@@ -370,15 +372,6 @@ const ReaderScreen = () => {
             </div>
           ) : undefined
         }
-        slider={true}
-        audioPlayer={
-          <ReaderAudioButton
-            audioUrl={topAudioUrl}
-            isTopPlayer={true}
-            title={item?.title}
-            displayTitle={displayTitle}
-          />
-        }
       />
 
       <div
@@ -391,6 +384,19 @@ const ReaderScreen = () => {
           boxSizing: "border-box",
         }}
       >
+        <ReaderAudioButton
+          audioUrl={topAudioUrl}
+          isTopPlayer={true}
+          title={item?.title}
+          displayTitle={displayTitle}
+        />
+        <MaterialSlider
+          value={font}
+          onValueChange={updateFont}
+          min={15}
+          max={30}
+          step={1}
+        />
         {searchOpen && debouncedQuery.trim() && matches.length === 0 && (
           <div className="reader-no-matches">No matches found</div>
         )}

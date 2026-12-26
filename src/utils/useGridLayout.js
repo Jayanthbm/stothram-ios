@@ -4,18 +4,34 @@ export const GRID_GAP = 12;
 // Web body has 15px margin on each side.
 const BODY_MARGIN = 30;
 
-const getAvailableWidth = () =>
-  typeof window === "undefined"
-    ? 0
-    : Math.max(0, window.innerWidth - BODY_MARGIN);
+// Use the client width so the grid fits when a scrollbar takes space.
+const getAvailableWidth = () => {
+  if (typeof document === "undefined") return 0;
+  const width =
+    document.documentElement.clientWidth ||
+    (typeof window !== "undefined" ? window.innerWidth : 0);
+  return Math.max(0, width - BODY_MARGIN);
+};
 
 export default function useGridLayout(maxColumns = 5) {
   const [available, setAvailable] = useState(getAvailableWidth);
 
   useEffect(() => {
-    const handleResize = () => setAvailable(getAvailableWidth());
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
+    const update = () => {
+      const next = getAvailableWidth();
+      setAvailable((prev) => (prev === next ? prev : next));
+    };
+    window.addEventListener("resize", update);
+    const observer =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(update)
+        : null;
+    if (observer) observer.observe(document.documentElement);
+    update();
+    return () => {
+      window.removeEventListener("resize", update);
+      if (observer) observer.disconnect();
+    };
   }, []);
 
   const wide = available >= 600;
