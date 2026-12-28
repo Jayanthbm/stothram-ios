@@ -380,7 +380,6 @@ const ReaderScreen = () => {
           width: "100%",
           maxWidth: 800,
           margin: "0 auto",
-          padding: "0 16px",
           boxSizing: "border-box",
         }}
       >

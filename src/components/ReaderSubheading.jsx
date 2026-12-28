@@ -30,7 +30,7 @@ const ReaderSubheading = memo(
             fontFamily: fontFamily || undefined,
           }}
         >
-          {displayTitle}
+          {displayTitle.replace(/\u093a/g, "\u0951")}
         </div>
       </Card>
     );
