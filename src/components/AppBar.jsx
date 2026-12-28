@@ -1,12 +1,12 @@
 import { useNavigate } from "react-router-dom";
 import "./AppBar.css";
 
-import { FiChevronLeft } from "react-icons/fi";
+import { FiArrowLeft } from "react-icons/fi";
 import { useContext } from "react";
 import { ThemeContext } from "../context/themeContext";
 import MaterialSlider from "./MaterialSlider";
-const ICON_SIZE = 26;
-const ICON_TOUCH = 44;
+import { containsNonEnglish } from "../utils/commonUtils.jsx";
+const ICON_SIZE = 24;
 
 export default function AppBar({
   showBack = true,
@@ -29,12 +29,10 @@ export default function AppBar({
   };
 
   const safeRightIcons = Array.isArray(rightIcons) ? rightIcons : [];
-  const maxIcons = Math.max(2, safeRightIcons.length);
-  const rightWidth = ICON_TOUCH * maxIcons;
-  const placeholderCount = Math.max(0, 2 - safeRightIcons.length);
 
   return (
-    <div className="appbar-wrapper">
+    <>
+      <div className="appbar-wrapper">
       {/* ===== TOP BAR ===== */}
       <div className="appbar">
         {/* LEFT */}
@@ -46,7 +44,7 @@ export default function AppBar({
               aria-label="Go back"
             >
               <span className="appbar__icon">
-                <FiChevronLeft size={ICON_SIZE} />
+                <FiArrowLeft size={ICON_SIZE} />
               </span>
             </button>
           ) : (
@@ -61,20 +59,20 @@ export default function AppBar({
           }`}
         >
           {titleNode || (
-            <div className="appbar__title" title={title}>
+            <div
+              className="appbar__title"
+              title={title}
+              style={{
+                fontFamily: containsNonEnglish(title) ? "NPB" : "NotoSans",
+              }}
+            >
               {title}
             </div>
           )}
         </div>
 
         {/* RIGHT */}
-        <div className="appbar__right" style={{ width: rightWidth }}>
-          {Array(placeholderCount)
-            .fill(0)
-            .map((_, i) => (
-              <div key={`ph-${i}`} className="appbar__icon-btn" />
-            ))}
-
+        <div className="appbar__right">
           {safeRightIcons.map((item, index) => (
             <button
               key={index}
@@ -101,8 +99,15 @@ export default function AppBar({
         </div>
       )}
 
-      {/* ===== AUDIO PLAYER ROW ===== */}
-      {audioPlayer && <div className="appbar-audio-player">{audioPlayer}</div>}
-    </div>
+        {/* ===== AUDIO PLAYER ROW ===== */}
+        {audioPlayer && (
+          <div className="appbar-audio-player">{audioPlayer}</div>
+        )}
+      </div>
+      <div
+        className={`appbar-spacer ${slider ? "appbar-spacer--slider" : ""}`}
+        aria-hidden="true"
+      />
+    </>
   );
 }

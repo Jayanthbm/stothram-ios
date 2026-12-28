@@ -7,7 +7,7 @@ import BottomSheetModal from "../components/BottomSheetModal.jsx";
 import ContentStatus from "../components/ContentStatus.jsx";
 
 import {
-  MdDarkMode,
+  MdContrast,
   MdPalette,
   MdShare,
   MdFavorite,
@@ -276,8 +276,8 @@ const SettingsScreen = () => {
         <ListHeader title="General Settings" />
 
         <IconList
-          leftIcon={<MdDarkMode size={22} />}
-          title="Dark theme"
+          leftIcon={<MdPalette size={22} />}
+          title="Dark Theme"
           subtitle="Reduce glare and improve night viewing"
           rightContent={
             <MaterialSwitch value={darkmode} onValueChange={toggleDarkMode} />
@@ -285,9 +285,9 @@ const SettingsScreen = () => {
         />
 
         <IconList
-          leftIcon={<MdPalette size={22} />}
-          title="Toggle in every page"
-          subtitle="Show dark mode toggle across screens"
+          leftIcon={<MdContrast size={22} />}
+          title="Toggle in Every Page"
+          subtitle="Show option to toggle dark mode in every screen"
           rightContent={
             <MaterialSwitch
               value={darkSwitch}

@@ -1,6 +1,4 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
 
 const THEME_MODE_KEY = "themeMode";
 const VIEW_TYPE_KEY = "viewType";
@@ -112,11 +110,6 @@ export const ThemeProvider = ({ children }) => {
   const effectiveMode = themeMode === "system" ? systemScheme : themeMode;
   const darkmode = effectiveMode === "dark";
 
-  const showToast = (message) => {
-    toast.dismiss();
-    return toast(message);
-  };
-
   const setThemePreference = (mode) => {
     setThemeMode(mode);
     localStorage.setItem(THEME_MODE_KEY, mode);
@@ -128,14 +121,12 @@ export const ThemeProvider = ({ children }) => {
       toggleDarkMode: () => {
         const nextMode = darkmode ? "light" : "dark";
         setThemePreference(nextMode);
-        showToast(!darkmode ? "Dark Mode Enabled" : "Light Mode Enabled");
       },
       theme: { isDark: darkmode, mode: effectiveMode },
       themeMode,
       toggleTheme: () => {
         const nextMode = darkmode ? "light" : "dark";
         setThemePreference(nextMode);
-        showToast(!darkmode ? "Dark Mode Enabled" : "Light Mode Enabled");
       },
       setThemePreference,
       darkSwitch: showDarkSwitch,
@@ -143,11 +134,6 @@ export const ThemeProvider = ({ children }) => {
         const next = !showDarkSwitch;
         setShowDarkSwitch(next);
         localStorage.setItem(SHOW_DARK_SWITCH_KEY, next.toString());
-        showToast(
-          next
-            ? "Toggle in Every Page Enabled"
-            : "Toggle in Every Page Disabled",
-        );
       },
       viewType,
       toggleViewType: () => {
@@ -167,9 +153,7 @@ export const ThemeProvider = ({ children }) => {
         setShowSlider(next);
         localStorage.setItem(SHOW_SLIDER_KEY, next.toString());
       },
-      showAlert: (message) => {
-        showToast(message);
-      },
+      showAlert: () => {},
     }),
     [darkmode, effectiveMode, themeMode, showDarkSwitch, viewType, font, showSlider],
   );

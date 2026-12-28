@@ -1,5 +1,4 @@
 import { useContext, useEffect } from "react";
-import { ToastContainer } from "react-toastify";
 import "./App.css";
 import Navigation from "./Navigation.jsx";
 import { ThemeContext } from "./context/themeContext.jsx";
@@ -22,11 +21,6 @@ function App() {
   return (
     <div className={"app"}>
       <Navigation />
-      <ToastContainer
-        position="bottom-center"
-        autoClose={1000}
-        theme={darkmode ? "light" : "dark"}
-      />
     </div>
   );
 }

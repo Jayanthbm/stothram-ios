@@ -1,6 +1,5 @@
-import { useContext, useEffect, useMemo, useRef } from "react";
-import { MdOutlineLightMode, MdOutlineDarkMode } from "react-icons/md";
-import { FiSettings } from "react-icons/fi";
+import { useContext, useEffect, useMemo } from "react";
+import { MdContrast, MdSettings } from "react-icons/md";
 import { MdMenuBook } from "react-icons/md";
 import { LuListMusic, LuScrollText } from "react-icons/lu";
 import { FaStackExchange, FaPrayingHands } from "react-icons/fa";
@@ -25,12 +24,8 @@ const HomeScreen = () => {
     SCREEN_NAMES.LIST,
   );
   const types = content.data?.data ?? [];
-  const {
-    darkmode,
-    darkSwitch: showDarkSwitch,
-    toggleDarkMode,
-  } = useContext(ThemeContext);
-  const windowSize = useRef([window.innerWidth, window.innerHeight]);
+  const { darkSwitch: showDarkSwitch, toggleDarkMode } =
+    useContext(ThemeContext);
   const { columns, cardWidth, wide, gridWidth } = useGridLayout(3);
 
   useEffect(() => {
@@ -49,22 +44,18 @@ const HomeScreen = () => {
 
     if (showDarkSwitch) {
       icons.push({
-        icon: darkmode ? (
-          <MdOutlineLightMode size={26} />
-        ) : (
-          <MdOutlineDarkMode size={26} />
-        ),
+        icon: <MdContrast size={26} />,
         onPress: toggleDarkMode,
       });
     }
 
     icons.push({
-      icon: <FiSettings size={26} />,
+      icon: <MdSettings size={26} />,
       onPress: () => navigate("/settings"),
     });
 
     return icons;
-  }, [showDarkSwitch, darkmode, toggleDarkMode, navigate]);
+  }, [showDarkSwitch, toggleDarkMode, navigate]);
 
   const ICON_SIZE = Math.min(cardWidth * 0.5, 60);
 
@@ -86,6 +77,7 @@ const HomeScreen = () => {
         style={{
           width: isLastOdd ? gridWidth - GRID_GAP * 2 : cardWidth,
           height: wide ? 164 : 130,
+          margin: 0,
           gridColumn: isLastOdd ? "1 / -1" : undefined,
         }}
       >
@@ -96,6 +88,7 @@ const HomeScreen = () => {
             alignItems: "center",
             justifyContent: "center",
             height: "100%",
+            color: "var(--primary)",
           }}
         >
           {icons[item.icon_new] || icons["book-open-page-variant-outline"]}
@@ -118,8 +111,10 @@ const HomeScreen = () => {
         style={{
           display: "flex",
           flexDirection: "column",
-          justifyContent: "flex-end",
-          height: windowSize.current[1] - 150,
+          justifyContent: wide ? "center" : "flex-end",
+          minHeight: "calc(100dvh - var(--appbar-height) - 24px)",
+          paddingBottom: wide ? 0 : 24,
+          boxSizing: "border-box",
         }}
       >
         <div

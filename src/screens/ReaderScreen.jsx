@@ -9,8 +9,7 @@ import { useLocation } from "react-router-dom";
 import {
   MdTranslate,
   MdCheckCircle,
-  MdOutlineLightMode,
-  MdOutlineDarkMode,
+  MdContrast,
   MdBook,
   MdOutlineBook,
   MdSubtitles,
@@ -31,7 +30,6 @@ import ReaderParagraph from "../components/ReaderParagraph.jsx";
 import ReaderSubheading from "../components/ReaderSubheading.jsx";
 import ReaderAudioButton from "../components/ReaderAudioButton.jsx";
 import SearchBar from "../components/SearchBar.jsx";
-import MaterialSlider from "../components/MaterialSlider.jsx";
 
 import { ThemeContext } from "../context/themeContext.jsx";
 import { getItem, storeItem } from "../utils/dataUtils.jsx";
@@ -54,7 +52,6 @@ const ReaderScreen = () => {
   const {
     font,
     updateFont,
-    darkmode,
     darkSwitch: showDarkSwitch,
     toggleDarkMode,
   } = useContext(ThemeContext);
@@ -211,11 +208,7 @@ const ReaderScreen = () => {
 
     if (showDarkSwitch && !hideThemeForThreeIcons) {
       icons.push({
-        icon: darkmode ? (
-          <MdOutlineLightMode size={26} />
-        ) : (
-          <MdOutlineDarkMode size={26} />
-        ),
+        icon: <MdContrast size={26} />,
         onPress: toggleDarkMode,
       });
     }
@@ -249,7 +242,6 @@ const ReaderScreen = () => {
     return icons.slice(0, 4);
   }, [
     showDarkSwitch,
-    darkmode,
     toggleDarkMode,
     hasMeanings,
     showMeanings,
@@ -349,6 +341,7 @@ const ReaderScreen = () => {
         title={displayTitle || item?.title}
         rightIcons={searchOpen ? searchHeaderIcons : rightIcons}
         onBackPress={searchOpen ? closeSearch : undefined}
+        slider={true}
         titleNode={
           searchOpen ? (
             <div className="reader-search-header">
@@ -388,13 +381,6 @@ const ReaderScreen = () => {
           isTopPlayer={true}
           title={item?.title}
           displayTitle={displayTitle}
-        />
-        <MaterialSlider
-          value={font}
-          onValueChange={updateFont}
-          min={15}
-          max={30}
-          step={1}
         />
         {searchOpen && debouncedQuery.trim() && matches.length === 0 && (
           <div className="reader-no-matches">No matches found</div>

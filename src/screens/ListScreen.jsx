@@ -1,9 +1,7 @@
 import { useContext, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { MdOutlineLightMode, MdOutlineDarkMode } from "react-icons/md";
+import { MdContrast, MdDescription, MdSearchOff } from "react-icons/md";
 import { FiGrid, FiList } from "react-icons/fi";
-import { LuNotepadText } from "react-icons/lu";
-import { MdSearchOff } from "react-icons/md";
 import { SCREEN_NAMES } from "../constants.jsx";
 import { ThemeContext } from "../context/themeContext.jsx";
 import useContent from "../utils/useContent.js";
@@ -17,12 +15,12 @@ import Card from "../components/Card.jsx";
 import NoDataCard from "../components/NoDataCard.jsx";
 import IconList from "../components/IconList.jsx";
 import ContentStatus from "../components/ContentStatus.jsx";
+import { containsNonEnglish } from "../utils/commonUtils.jsx";
 
 const ListScreen = () => {
   const {
     viewType,
     toggleViewType,
-    darkmode,
     darkSwitch: showDarkSwitch,
     toggleDarkMode,
   } = useContext(ThemeContext);
@@ -79,14 +77,31 @@ const ListScreen = () => {
         style={{
           width: cardWidth,
           height: wide ? 160 : 130,
+          margin: 0,
+          padding: "12px 8px",
         }}
       >
-        <div className="card-grid-content">
+        <div className="card-grid-content" style={{ padding: 0 }}>
           <div className="card-chip chip">{item.id}</div>
 
-          <LuNotepadText size={ICON_SIZE} />
+          <MdDescription
+            size={ICON_SIZE}
+            style={{ color: "var(--primary)" }}
+          />
 
-          <div className="card-title">{item.displayTitle || item.title}</div>
+          <div
+            className="card-title"
+            style={{
+              fontFamily: containsNonEnglish(item.displayTitle || item.title)
+                ? "NPB"
+                : "NotoSans",
+              fontWeight: 600,
+              fontSize: wide ? 16 : 14,
+              padding: 0,
+            }}
+          >
+            {item.displayTitle || item.title}
+          </div>
         </div>
       </Card>
     );
@@ -95,7 +110,9 @@ const ListScreen = () => {
   const ListView = ({ item }) => (
     <IconList
       id={item.id}
-      leftIcon={<LuNotepadText size={22} />}
+      leftIcon={
+        <MdDescription size={22} style={{ color: "var(--primary)" }} />
+      }
       title={item.displayTitle || item.title}
       onPress={() => handlePress(item)}
     />
@@ -108,11 +125,7 @@ const ListScreen = () => {
 
     if (showDarkSwitch) {
       icons.push({
-        icon: darkmode ? (
-          <MdOutlineLightMode size={26} />
-        ) : (
-          <MdOutlineDarkMode size={26} />
-        ),
+        icon: <MdContrast size={26} />,
         onPress: toggleDarkMode,
       });
     }
@@ -123,7 +136,7 @@ const ListScreen = () => {
     });
 
     return icons;
-  }, [showDarkSwitch, darkmode, toggleDarkMode, viewType, toggleViewType]);
+  }, [showDarkSwitch, toggleDarkMode, viewType, toggleViewType]);
 
   /* -------------------- Render -------------------- */
 

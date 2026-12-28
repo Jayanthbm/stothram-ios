@@ -96,7 +96,9 @@ const ReaderParagraph = memo(
                   ...(fontStyleFamily === "NPB" ? { fontWeight: 600 } : {}),
                 }}
               >
-                {line.replace(/\u093a/g, "\u0951")}
+                {line
+                  .replace(/\u093a/g, "\u0951")
+                  .replace(/([\u0c80-\u0cff\u0951\u0952\u1cda]):/g, "$1\u0c83")}
               </div>
               {meaningForLine ? (
                 <ReaderMeaning line={meaningForLine} font={font} />
