@@ -9,6 +9,6 @@ export const getFontFamily = (text, fontFamily, fonts) => {
   } else if (fonts?.paragraph !== undefined) {
     return fonts?.paragraph;
   } else {
-    return containsNonEnglish(text) ? "NudiParijathaBold" : "NotoSans";
+    return containsNonEnglish(text) ? "NPB" : "NotoSans";
   }
 };

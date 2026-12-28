@@ -70,14 +70,8 @@ const ReaderParagraph = memo(
             fontFamily || item.fontFamily,
             fonts,
           );
-          const fontSize =
-            fontFamily === "brhknde" || item.fontFamily === "brhknde"
-              ? parseInt(font) + 2
-              : parseInt(font);
-          const lineHeight =
-            fontFamily === "brhknde" || item.fontFamily === "brhknde"
-              ? `${fontSize + 16}px`
-              : `${fontSize + 14}px`;
+          const fontSize = parseInt(font, 10);
+          const lineHeight = `${fontSize + 14}px`;
 
           return line?.trim() ? (
             <div
@@ -99,10 +93,7 @@ const ReaderParagraph = memo(
                   fontFamily: fontStyleFamily,
                   fontSize: `${fontSize}px`,
                   lineHeight: lineHeight,
-                  ...(fontStyleFamily === "NudiParijathaBold" ||
-                  fontStyleFamily === "NPB"
-                    ? { fontWeight: 600 }
-                    : {}),
+                  ...(fontStyleFamily === "NPB" ? { fontWeight: 600 } : {}),
                 }}
               >
                 {line.replace(/\u093a/g, "\u0951")}

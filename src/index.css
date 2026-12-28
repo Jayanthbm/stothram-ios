@@ -13,64 +13,9 @@
 }
 
 @font-face {
-  font-family: "Brhknde";
-  src: url("./assets/fonts/brhknde.ttf") format("truetype");
-  font-weight: normal;
-  font-style: normal;
-}
-
-@font-face {
-  font-family: "NudiParijatha";
-  src: url("./assets/fonts/NP.ttf") format("truetype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "NudiParijatha";
-  src: url("./assets/fonts/NPB.ttf") format("truetype");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "NudiParijathaBold";
-  src: url("./assets/fonts/NPB.ttf") format("truetype");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "NP";
-  src: url("./assets/fonts/NP.ttf") format("truetype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
   font-family: "NPB";
   src: url("./assets/fonts/NPB.ttf") format("truetype");
   font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "NF";
-  src: url("./assets/fonts/NP.ttf") format("truetype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "NFB";
-  src: url("./assets/fonts/NPB.ttf") format("truetype");
-  font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
